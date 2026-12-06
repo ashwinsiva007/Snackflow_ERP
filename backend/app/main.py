@@ -3,13 +3,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.routes import (
+    audit,
     auth,
+    dashboard,
     invoices,
     masters,
     orders,
     payments,
     production,
     purchases,
+    reports,
     stock,
 )
 from app.core.config import settings
@@ -29,6 +32,9 @@ app.include_router(stock.router)
 app.include_router(orders.router)
 app.include_router(invoices.router)
 app.include_router(payments.router)
+app.include_router(reports.router)
+app.include_router(dashboard.router)
+app.include_router(audit.router)
 
 
 @app.get("/health", tags=["health"])
