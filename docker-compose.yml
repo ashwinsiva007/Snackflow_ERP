@@ -32,13 +32,28 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-in-production-to-a-long-random-secret}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       APP_ENV: ${APP_ENV:-development}
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
 
-  # Phase 3: web frontend service will be added here (./frontend)
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: snackflow-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
 
 volumes:
   pgdata:
