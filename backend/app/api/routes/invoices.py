@@ -1,12 +1,14 @@
+from io import BytesIO
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import require_roles
 from app.core.database import get_db
-from app.models.core import User
+from app.models.core import AppSettings, User
 from app.models.enums import UserRole
 from app.models.sales import CreditNote, Dispatch, Invoice, Order
 from app.schemas.invoices import (
@@ -26,6 +28,7 @@ from app.services.invoices import (
 )
 from app.services.ledger import InsufficientStockError
 from app.services.orders import get_order
+from app.services.pdf import generate_invoice_pdf
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -186,4 +189,36 @@ def get_invoice_share_links(
         pdf_url=pdf_url,
         whatsapp_link=whatsapp_link,
         mailto_link=mailto_link,
+    )
+
+
+@router.get("/{invoice_id}/pdf")
+def download_invoice_pdf(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_roles(
+            UserRole.ADMIN,
+            UserRole.ACCOUNTANT,
+            UserRole.OWNER,
+            UserRole.SALESMAN,
+        )
+    ),
+) -> StreamingResponse:
+    inv = get_invoice(db, invoice_id)
+    if inv is None:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    if current_user.role == UserRole.SALESMAN:
+        if inv.order is None or inv.order.salesman_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized for this invoice")
+
+    cfg = db.scalar(select(AppSettings).limit(1))
+    pdf_bytes = generate_invoice_pdf(inv, cfg)
+    safe_num = inv.invoice_number.replace("/", "_")
+    return StreamingResponse(
+        BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="invoice_{safe_num}.pdf"'
+        },
     )
