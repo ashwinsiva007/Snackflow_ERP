@@ -51,7 +51,7 @@ app.include_router(dashboard.router)
 app.include_router(audit.router)
 
 
-@app.get("/health", tags=["health"])
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["health"])
 def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     """Verify API and PostgreSQL database connectivity."""
     try:
