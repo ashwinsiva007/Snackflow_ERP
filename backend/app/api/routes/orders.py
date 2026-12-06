@@ -158,27 +158,6 @@ def post_approve_order(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@router.post("/{order_id}/invoice", status_code=status.HTTP_201_CREATED)
-def post_raise_invoice_for_order(
-    order_id: int,
-    payload: OrderApproveRequest = OrderApproveRequest(),
-    db: Session = Depends(get_db),
-    admin_user: User = Depends(require_roles(UserRole.ADMIN)),
-):
-    from app.schemas.invoices import InvoiceRead
-    from app.services.invoices import create_invoice_from_order
-
-    order = _get_order_with_scope(db, order_id, admin_user)
-    try:
-        inv = create_invoice_from_order(
-            db, order, admin_user, invoice_date=payload.invoice_date
-        )
-        return InvoiceRead.model_validate(inv)
-    except ValueError as exc:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
 @router.post("/{order_id}/reject", response_model=OrderRead)
 def post_reject_order(
     order_id: int,
@@ -189,27 +168,6 @@ def post_reject_order(
     order = _get_order_with_scope(db, order_id, admin_user)
     try:
         return reject_order(db, order, payload.reason, admin_user)  # type: ignore[return-value]
-    except ValueError as exc:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@router.post("/{order_id}/invoice", status_code=status.HTTP_201_CREATED)
-def post_raise_invoice_for_order(
-    order_id: int,
-    payload: OrderApproveRequest = OrderApproveRequest(),
-    db: Session = Depends(get_db),
-    admin_user: User = Depends(require_roles(UserRole.ADMIN)),
-):
-    from app.schemas.invoices import InvoiceRead
-    from app.services.invoices import create_invoice_from_order
-
-    order = _get_order_with_scope(db, order_id, admin_user)
-    try:
-        inv = create_invoice_from_order(
-            db, order, admin_user, invoice_date=payload.invoice_date
-        )
-        return InvoiceRead.model_validate(inv)
     except ValueError as exc:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
