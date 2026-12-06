@@ -69,6 +69,16 @@ def db(test_engine) -> Generator[Session, None, None]:
                 """
                 TRUNCATE TABLE
                     audit_log,
+                    payment_allocations,
+                    payments,
+                    credit_notes,
+                    dispatch_lines,
+                    dispatches,
+                    invoice_lines,
+                    invoices,
+                    order_lines,
+                    orders,
+                    fy_counters,
                     stock_ledger,
                     stock_adjustments,
                     cost_entries,
