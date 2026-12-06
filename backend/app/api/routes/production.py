@@ -12,6 +12,7 @@ from app.schemas.production import (
     CostEntryCreate,
     CostEntryRead,
     ProductionCostSummary,
+    ProductionPreviewResponse,
     ProductionRunCreate,
     ProductionRunRead,
 )
@@ -21,6 +22,7 @@ from app.services.production import (
     create_production_run,
     get_cost_summary,
     get_production_run,
+    preview_production_run,
 )
 from app.services.units import UnitConversionError
 
@@ -62,6 +64,18 @@ def read_production_run(
     if run is None:
         raise HTTPException(status_code=404, detail="Production run not found")
     return run
+
+
+@router.post("/preview", response_model=ProductionPreviewResponse)
+def post_preview_production_run(
+    payload: ProductionRunCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles(UserRole.ADMIN, UserRole.PRODUCTION)),
+) -> ProductionPreviewResponse:
+    try:
+        return preview_production_run(db, payload)
+    except (ValueError, UnitConversionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("", response_model=ProductionRunRead, status_code=status.HTTP_201_CREATED)

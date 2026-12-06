@@ -20,12 +20,14 @@ from app.models.enums import (
     LedgerSourceType,
     ProductionRunStatus,
 )
-from app.models.masters import Item
+from app.models.masters import Item, Unit
 from app.models.transactions import CostEntry, ProductionConsumption, ProductionRun
 from app.schemas.production import (
     CostBreakdownItem,
     CostEntryCreate,
     ProductionCostSummary,
+    ProductionPreviewLine,
+    ProductionPreviewResponse,
     ProductionRunCreate,
 )
 from app.services.audit import write_audit_log
@@ -427,4 +429,98 @@ def get_cost_summary(db: Session, run_id: int) -> ProductionCostSummary:
         total_cost=total_cost,
         cost_per_good_packet=cost_per_good_packet,
         items=breakdown_items,
+    )
+
+
+def preview_production_run(
+    db: Session, payload: ProductionRunCreate
+) -> ProductionPreviewResponse:
+    """Dry-run calculation of planned consumption, variances, and flags without DB writes."""
+    product = db.get(Item, payload.product_id)
+    if product is None or product.item_type != ItemType.FINISHED:
+        raise ValueError("product_id must reference an active FINISHED item")
+
+    bom = _resolve_bom_for_product(db, product)
+    batches = quantize_qty(to_decimal(payload.batches))
+    actual_output = quantize_qty(to_decimal(payload.actual_output))
+    damaged_pouches = quantize_qty(to_decimal(payload.damaged_pouches))
+    pack_factor = to_decimal(product.pack_size_factor)
+    expected_output = quantize_qty((batches * to_decimal(bom.batch_yield_packets)) / pack_factor)
+
+    cfg = db.scalar(select(AppSettings).limit(1))
+    tolerance_pct = (
+        to_decimal(cfg.variance_tolerance_percent)
+        if cfg is not None
+        else DEFAULT_TOLERANCE_PCT
+    )
+    yield_variance_pct = _compute_variance_pct(actual_output, expected_output)
+    yield_flagged = _is_flagged(yield_variance_pct, tolerance_pct)
+
+    input_qty_by_item: dict[int, Decimal] = {}
+    for entry in payload.inputs:
+        item = db.get(Item, entry.item_id)
+        if item is None:
+            raise ValueError(f"Input item {entry.item_id} not found")
+        base_qty, _ = convert_to_base_unit(
+            db, item, to_decimal(entry.qty), unit_ref=entry.unit
+        )
+        input_qty_by_item[entry.item_id] = base_qty
+
+    if payload.cartons_used is not None:
+        carton_lines = [line for line in bom.lines if _is_carton_item(line.item)]
+        if len(carton_lines) == 1 and carton_lines[0].item.id not in input_qty_by_item:
+            carton_base_qty, _ = convert_to_base_unit(
+                db,
+                carton_lines[0].item,
+                to_decimal(payload.cartons_used),
+                unit_ref=payload.cartons_unit,
+            )
+            input_qty_by_item[carton_lines[0].item.id] = carton_base_qty
+
+    preview_lines: list[ProductionPreviewLine] = []
+    for line in bom.lines:
+        bom_item = line.item
+        line_base_qty, _ = convert_to_base_unit(
+            db, bom_item, to_decimal(line.qty), unit_ref=line.unit_id
+        )
+        if line.basis == BomLineBasis.PER_BATCH:
+            planned_qty = quantize_qty(batches * line_base_qty)
+        else:
+            qty_per_packet = line_base_qty / to_decimal(bom.batch_yield_packets)
+            planned_qty = quantize_qty(expected_output * qty_per_packet)
+
+        if _is_pouch_item(bom_item):
+            good_pouches = input_qty_by_item.get(bom_item.id, actual_output)
+            total_actual = quantize_qty(good_pouches + damaged_pouches)
+        else:
+            total_actual = quantize_qty(input_qty_by_item.get(bom_item.id, planned_qty))
+
+        variance_pct = _compute_variance_pct(total_actual, planned_qty)
+        flagged = _is_flagged(variance_pct, tolerance_pct)
+        base_u = db.get(Unit, bom_item.base_unit_id)
+        preview_lines.append(
+            ProductionPreviewLine(
+                item_id=bom_item.id,
+                item_name=bom_item.name,
+                item_type=bom_item.item_type,
+                unit_code=base_u.code if base_u else "",
+                planned_qty=planned_qty,
+                actual_qty=total_actual,
+                variance_pct=variance_pct,
+                flagged=flagged,
+            )
+        )
+
+    return ProductionPreviewResponse(
+        product_id=product.id,
+        product_name=product.name,
+        bom_id=bom.id,
+        batches=batches,
+        tolerance_percent=tolerance_pct,
+        expected_output=expected_output,
+        actual_output=actual_output,
+        damaged_pouches=damaged_pouches,
+        yield_variance_pct=yield_variance_pct,
+        yield_flagged=yield_flagged,
+        lines=preview_lines,
     )

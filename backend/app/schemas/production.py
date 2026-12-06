@@ -104,3 +104,28 @@ class ProductionCostSummary(BaseModel):
     total_cost: Decimal
     cost_per_good_packet: Decimal
     items: list[CostBreakdownItem]
+
+
+class ProductionPreviewLine(BaseModel):
+    item_id: int
+    item_name: str
+    item_type: ItemType
+    unit_code: str
+    planned_qty: Decimal
+    actual_qty: Decimal
+    variance_pct: Decimal
+    flagged: bool
+
+
+class ProductionPreviewResponse(BaseModel):
+    product_id: int
+    product_name: str
+    bom_id: int
+    batches: Decimal
+    tolerance_percent: Decimal
+    expected_output: Decimal
+    actual_output: Decimal
+    damaged_pouches: Decimal
+    yield_variance_pct: Decimal
+    yield_flagged: bool
+    lines: list[ProductionPreviewLine]
