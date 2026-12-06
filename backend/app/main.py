@@ -2,13 +2,13 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.routes import auth, masters, production, purchases, stock
+from app.api.routes import auth, masters, orders, production, purchases, stock
 from app.core.config import settings
 from app.core.database import get_db
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.1.0",
+    version="0.2.0",
     description="Order-to-Audit ERP for South Indian snack manufacturing",
 )
 
@@ -17,6 +17,7 @@ app.include_router(masters.router)
 app.include_router(purchases.router)
 app.include_router(production.router)
 app.include_router(stock.router)
+app.include_router(orders.router)
 
 
 @app.get("/health", tags=["health"])
