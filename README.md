@@ -8,10 +8,11 @@ An Order-to-Audit ERP prototype for a small South Indian snack manufacturer (NIT
 - **Frontend**: **Next.js (App Router, TypeScript)**, **Tailwind CSS**, and an **installable PWA** (`manifest.webmanifest` + service worker + IndexedDB) — chosen for strict role-based routing, fast 360px mobile order entry for salesmen, and offline order capture with idempotent sync.
 - **Exports & Testing**: **ReportLab** (GST tax invoice & tabular PDFs), **OpenPyXL** (Excel `.xlsx`), **pytest** (real PostgreSQL integration tests), and **Playwright** (mobile salesman smoke test).
 
-## Hosted Demo Links (Placeholder)
+## Hosted Demo Links
 
-- **Web App (Vercel)**: `https://snackflow-erp.vercel.app` *(placeholder — deploy after approval)*
-- **API & Swagger `/docs` (Render / Railway)**: `https://snackflow-api.onrender.com/docs` *(placeholder)*
+- **Web App (Vercel)**: https://snackflow-erp-silk.vercel.app
+- **API & Swagger `/docs` (Render)**: https://snackflow-api-7edh.onrender.com/docs
+- **API Health Check**: https://snackflow-api-7edh.onrender.com/health
 
 ## Quick Start (One-Command Local Run)
 
