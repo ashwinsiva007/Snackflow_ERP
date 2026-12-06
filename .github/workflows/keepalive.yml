@@ -1,0 +1,14 @@
+name: Render & Supabase Keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render API health endpoint
+        run: |
+          curl -fsS --max-time 60 https://snackflow-api-7edh.onrender.com/health
