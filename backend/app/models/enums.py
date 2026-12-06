@@ -44,3 +44,32 @@ class LedgerSourceType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
     CREDIT_NOTE = "CREDIT_NOTE"
     OPENING = "OPENING"
+
+
+class OrderStatus(str, Enum):
+    SUBMITTED = "SUBMITTED"
+    APPROVED = "APPROVED"
+    PENDING_PRODUCTION = "PENDING_PRODUCTION"
+    INVOICED = "INVOICED"
+    DISPATCHED = "DISPATCHED"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
+
+
+class InvoiceStatus(str, Enum):
+    POSTED = "POSTED"
+    DISPATCHED = "DISPATCHED"
+    CANCELLED = "CANCELLED"
+
+
+class SupplyType(str, Enum):
+    INTRA_STATE = "INTRA_STATE"
+    INTER_STATE = "INTER_STATE"
+
+
+class PaymentMode(str, Enum):
+    CASH = "CASH"
+    UPI = "UPI"
+    NEFT_RTGS = "NEFT_RTGS"
+    CHEQUE = "CHEQUE"
+    BANK_TRANSFER = "BANK_TRANSFER"
