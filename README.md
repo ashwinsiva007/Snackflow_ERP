@@ -8,12 +8,13 @@
 *Built for the NIT Trichy Winter Internship Engineering Evaluation — prioritizing accounting correctness, append-only inventory traceability, and offline-capable field sales.*
 
 [![Live Web App](https://img.shields.io/badge/Live%20Web-Vercel-000000?style=for-the-badge&logo=vercel)](https://snackflow-erp-silk.vercel.app)
+[![Demo Video](https://img.shields.io/badge/Demo%20Video-YouTube-FF0000?style=for-the-badge&logo=youtube)](https://youtu.be/FfAPbg0XEVY)
 [![Live API Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-009688?style=for-the-badge&logo=fastapi)](https://snackflow-api-7edh.onrender.com/docs)
 [![PostgreSQL](https://img.shields.io/badge/Database-Supabase%20Postgres-3ECF8E?style=for-the-badge&logo=supabase)](https://snackflow-api-7edh.onrender.com/health)
 [![Tests](https://img.shields.io/badge/Pytest-14%2F14%20Passed-16A34A?style=for-the-badge&logo=pytest)](#-verified-benchmark--valuation-proof)
 [![Next.js](https://img.shields.io/badge/Next.js-15.5%20PWA-111827?style=for-the-badge&logo=nextdotjs)](frontend/package.json)
 
-[Live Demo](#-live-hosted-demo) • [Test Logins](#-evaluator-demo-logins) • [Architecture](#-system-architecture) • [Benchmark & Valuation](#-verified-benchmark--valuation-proof) • [Local Setup](#-quick-start-local-docker) • [Docs](docs/DESIGN.md)
+[Live Demo](#-live-hosted-demo) • [Video Walkthrough](https://youtu.be/FfAPbg0XEVY) • [Test Logins](#-evaluator-demo-logins) • [Architecture](#-system-architecture) • [Benchmark & Valuation](#-verified-benchmark--valuation-proof) • [Local Setup](#-quick-start-local-docker) • [Docs](docs/DESIGN.md)
 
 </div>
 
@@ -35,6 +36,7 @@
 | Component | Platform | Live URL | Notes |
 | --- | --- | --- | --- |
 | **Web Frontend (PWA)** | Vercel | https://snackflow-erp-silk.vercel.app | Next.js 15.5 App Router + Tailwind + Service Worker |
+| **Video Walkthrough (Unlisted)** | YouTube | https://youtu.be/FfAPbg0XEVY | Full Order-to-Audit demo across Salesman PWA, Production, Admin GST Invoicing, Reports & Owner Dashboard |
 | **Backend API & Swagger** | Render (Docker) | https://snackflow-api-7edh.onrender.com/docs | FastAPI + SQLAlchemy 2.x + Alembic |
 | **API Health Probe** | Render + UptimeRobot | https://snackflow-api-7edh.onrender.com/health | Returns `{"status":"ok","db":"ok"}` (`GET` & `HEAD`) |
 | **Database** | Supabase (`ap-south-1`) | Managed PostgreSQL 17 | Migrated, seeded & reconciled (`0` diffs) |
