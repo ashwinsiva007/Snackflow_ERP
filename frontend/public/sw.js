@@ -1,4 +1,4 @@
-const CACHE_NAME = "snackflow-shell-v1";
+const CACHE_NAME = "snackflow-shell-v2";
 const SHELL_URLS = [
   "/",
   "/login",
@@ -6,7 +6,10 @@ const SHELL_URLS = [
   "/salesman/orders",
   "/salesman/summary",
   "/manifest.webmanifest",
-  "/icon.svg"
+  "/logo.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/favicon.ico"
 ];
 
 self.addEventListener("install", (event) => {

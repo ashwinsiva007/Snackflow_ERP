@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   title: "SnackFlow ERP — Order-to-Audit",
   description: "Order-to-Audit ERP for South Indian Snack Manufacturing",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

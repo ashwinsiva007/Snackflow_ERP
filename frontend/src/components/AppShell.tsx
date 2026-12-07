@@ -129,11 +129,15 @@ export function AppShell({
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col bg-slate-50 pb-20">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-              SnackFlow Sales
-            </p>
-            <h1 className="text-base font-bold text-slate-900">{title}</h1>
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="SnackFlow ERP" className="h-8 w-8 shrink-0 object-contain" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+                SnackFlow Sales
+              </p>
+              <h1 className="text-base font-bold text-slate-900">{title}</h1>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <span
@@ -182,12 +186,16 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-slate-50">
       <aside className="hidden w-60 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-            SnackFlow ERP
-          </p>
-          <p className="mt-0.5 text-sm font-semibold text-slate-900">{user.full_name}</p>
-          <p className="text-xs capitalize text-slate-500">{user.role}</p>
+        <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="SnackFlow ERP" className="h-9 w-9 shrink-0 object-contain" />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+              SnackFlow ERP
+            </p>
+            <p className="mt-0.5 text-sm font-semibold text-slate-900">{user.full_name}</p>
+            <p className="text-xs capitalize text-slate-500">{user.role}</p>
+          </div>
         </div>
         <nav className="flex-1 space-y-1 p-3">
           {navItems.map((item) => {

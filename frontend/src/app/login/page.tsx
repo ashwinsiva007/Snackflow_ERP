@@ -40,14 +40,22 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <div className="grid w-full max-w-4xl gap-6 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-              SnackFlow ERP
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Sign in</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Order-to-Audit system for South Indian snack manufacturing
-            </p>
+          <div className="mb-6 flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="SnackFlow ERP logo"
+              className="h-12 w-12 shrink-0 object-contain"
+            />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                SnackFlow ERP
+              </p>
+              <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
+              <p className="text-sm text-slate-600">
+                Order-to-Audit system for South Indian snack manufacturing
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
